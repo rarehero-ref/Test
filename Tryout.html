@@ -1,0 +1,2118 @@
+﻿
+
+
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mock Test UI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Review grid: kvadratlar hajmi va oraliqni kamaytirish */
+#review-grid .sq {
+  width: 40px !important;    /* kvadrat eni */
+  height: 40px !important;   /* kvadrat bo'yi */
+  margin: 0px 0px 0px 0px !important;    /* tugma atrofidagi margin (oldingi 14px ni kamaytirdik) */
+  font-weight: 600 !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+ justify-items: center !important; /* gorizontal markazlash */
+  align-items: center !important;   /* vertikal markazlash */
+}
+
+/* Ichidagi raqamni kattalashtirish */
+#review-grid .sq > span {
+  font-size: 18px !important;   /* raqam o'lchami — xohlaganingga o'zgartir */
+  line-height: 1 !important;
+  position: relative;
+  z-index: 2;
+}
+
+/* Agar #review-grid o'zi grid gapga ega bo'lsa uni boshqaramiz */
+#review-grid {
+  gap: 34px !important; /* grid ichidagi kataklar orasidagi bo'shliq */
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ABC orqali belgilangan (o'chirilgan) option uchun */
+.option.abc-disabled {
+  opacity: 0.45;               /* ichidagi hamma narsa 'ochadi' (sezilarli pasayish) */
+  pointer-events: none;       /* ochiq-oydin: click bo'lmasin (Undo tugmasi alohida) */
+}
+
+/* Matnni chizib qo'yish */
+.option.abc-disabled .text,
+.option.abc-disabled .label {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+/* Undo tugmasi (option o‘rnida ko‘rinadi) */
+.undo-btn {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+  font-weight:700;
+  border:1px ;
+  background:#fff;
+}
+
+/* hoverda tagiga chiziq */
+.undo-btn:hover { text-decoration: underline; }
+
+/* agar option ichida Undo bo'lsa, Undo ga pointer imkoniyatini qaytaramiz */
+.option .undo-btn { pointer-events: auto; }
+
+/* Round button styling (mavjud) ustiga kichik o'zgartirish */
+.round-btn { flex:0 0 auto; }
+
+
+
+
+
+
+
+
+.cross-btn {
+  position: absolute;
+  top: 62px;
+  right: 50px;
+  width: 25px;
+  height: 24px;
+  border: 1px solid #333;
+  border-radius: 4px;
+  background: #f9f9f9;
+  font-size: 9px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  z-index: 200;
+padding-left: 3px;
+}
+.cross-btn span {
+  text-decoration: line-through; /* ustidan chiziq */
+}
+
+
+
+
+
+/* add this (no need to remove existing .btn rules) */
+.btn { position: relative; }
+
+/* add this new active-underline style */
+.btn.hl-active::after{
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: -8px;
+  width: 56%;
+  height: 2px;
+  background: #003366;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.btn.hl-active { font-weight: 400; }
+
+
+
+/* Underline menu */
+.hl-underline-menu{
+  position:absolute;
+  top:calc(100% + 8px);
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  gap:6px;
+  padding:6px;
+  background:#fff;
+  border:1px solid #ccc;
+  border-radius:8px;
+  box-shadow:0 6px 14px rgba(0,0,0,0.12);
+  z-index:2100;
+}
+
+/* har bir tugma */
+.underline-btn{
+  min-width:34px;
+  height:28px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:6px;
+  cursor:pointer;
+  border:1px solid #ddd;
+  background:#fff;
+  font-weight:700;
+}
+
+/* ko'rinish tanlangan bo'lsa */
+.underline-btn.selected{
+  outline:2px solid #003366;
+}
+
+/* Highlight element uchun underline sinflari */
+.highlighted.underline-solid{
+  border-bottom:2px solid currentColor;
+  padding-bottom:1px; /* biroz joy qoldiradi */
+}
+.highlighted.underline-dashed{
+  border-bottom:2px dashed currentColor;
+  padding-bottom:1px;
+}
+.highlighted.underline-dotted{
+  border-bottom:2px dotted currentColor;
+  padding-bottom:1px;
+}
+
+
+.passage span.highlighted {
+  background-color: yellow;
+  border-radius: 3px;
+  cursor: text;
+  position: relative;
+}
+
+#highlights-panel {
+  transition: opacity 0.2s ease;
+display: none;
+}
+
+
+input, textarea, select {
+  background-color: white !important;
+  -webkit-box-shadow: 0 0 0px 1000px white inset !important;
+  -webkit-text-fill-color: black !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+.option.selected {
+  border:2px solid #007bff;  /* ko‘k rang */
+      /* orqa fon biroz och ko‘k */
+}
+
+/* Doira ichidagi harf ham ko‘kka o‘zgaradi */
+.option.selected .label {
+  border: 2px solid #003366;  /* doira chegarasi ko‘k */
+
+}
+
+/* --- Option label + text styles --- */
+.option {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  border:1px solid grey;
+  padding:14px;
+  border-radius:8px;
+  cursor:pointer;
+  background: white;
+  transition: all .12s ease;
+width: 95%;
+}
+
+.option.shrink {
+  width: 90%; /* qisqargan holat */
+}
+
+.option-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;         /* oraliq — xohlasangiz 0 qilib tugma qutiga biroz yopishtirishingiz mumkin */
+}
+.round-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid #333;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  margin-left: 8px;
+  cursor: pointer;
+  background: white;
+ flex: 0 0 auto;
+}
+
+
+
+
+
+
+/* circular letter */
+.option .label{
+ 
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  font-size:14px;
+  flex:0 0 auto;
+  background: white;  !important;  /* o'zgartirish mumkin */
+  color:black;
+ border:1px solid black; 
+}
+
+/* option text */
+.option .text { 
+  flex:1; 
+  color:black; 
+  line-height:1.3; 
+}
+
+/* hover / selected */
+
+.option.selected { border-color:#003366;  }
+.option.selected .label {  color:#000; } /* tanlaganda label rangi */
+
+    #directions-content { background-color:white !important; /* och sariq */ }
+    html,body { height:100%; margin:0; font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial; background:#f3f7fb; }
+    .container { display:flex; flex-direction:column; height:100vh; position:relative; }
+    .topbar { border-bottom:2px solid transparent; border-image:repeating-linear-gradient(to right,black 0 20px,transparent 20px 22px) 1; height:66px; display:flex; align-items:center; justify-content:space-between; padding:14px 18px; background:#e9f0f6; position:relative; }
+    .top-left { display:flex; flex-direction:column; align-items:flex-start; }
+    .top-left h3 { margin:0 0 4px 0; }
+    .top-center { display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; left:-83px; }
+    .top-right { display:flex; gap:12px; align-items:center; }
+    #btn-directions { margin-left:-13px; border-color:#e9f0f6; }
+    #btn-hide { padding:1px 9px; font-size:12px; border-radius:16px; margin-top:10px; border-color:black; background:white; }
+    #btn-next { background-color:#003366; color:#fff; padding:10px 18px; border-radius:30px; border:none; font-weight:600; font-size:16px; cursor:pointer; box-shadow:0 4px 6px rgba(0,0,0,0.1); transition:all .3s ease; }
+    /* Back button styling - match #btn-next */
+#btn-back {
+  background-color: #003366;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 30px;
+  border: none;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  transition: all .18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* hover state */
+#btn-back:hover:not(:disabled) {
+  background-color: #002244;
+ /* transform: translateY(-2px);*/
+  box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+}
+
+/* active (pressed) state */
+#btn-back:active:not(:disabled) {
+  /*transform: translateY(0);*/
+  box-shadow: 0 3px 5px rgba(0,0,0,0.12);
+}
+
+
+
+/* disabled look */
+#btn-back:disabled {
+  opacity: 0.00;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+
+#btn-next:hover { background-color:#002244; /*transform:translateY(-2px);*/ box-shadow:0 6px 8px rgba(0,0,0,0.15); }
+    .btn { padding:8px 12px; border-radius:12px; border:1px solid #e9f0f6; cursor:pointer; font-weight:500; background:#e9f0f6; color:#000; display:flex; flex-direction:column; align-items:center; font-size:12px; }
+    .ghost { background:transparent; border:1px solid #ccc; }
+    .timer { font-weight:700; font-size:20px; }
+    /* removed absolute positioning of center-btn; replaced by divider */
+    .main { flex:1; display:flex; gap:0; overflow:hidden; position:relative; align-items:stretch; }
+    .pane { padding:28px; padding-top:48px; box-sizing:border-box; background:#fff; /* widths set by JS */ }
+    .left { /* remove static border-right */ flex:0 0 auto; }
+    .right { padding:62px 44px; flex:0 0 auto; }
+    .passage {  color:#222; line-height:1.6; }
+    .question-box {  }
+    .question-head { display:flex; align-items:center; gap:12px; margin-bottom:16px; position:relative; }
+    .mark-btn { background:#fff; border:1px solid #000; color:#000; padding:6px 10px; border-radius:6px; font-weight:500; cursor:pointer; position:relative; z-index:2; }
+    .options { display:flex; flex-direction:column; gap:12px; margin-top:10px; }
+    .option { border:1px solid grey; padding:14px; border-radius:8px; }
+    .bottombar { display:flex; align-items:center; justify-content:center; padding:20px 20px; background:#e9f0f6; position:relative; border-top:2px solid transparent; border-image:repeating-linear-gradient(to right,black 0 20px,transparent 20px 22px) 1; }
+    .progress-btn { background:#e9f0f6; color:#000; padding:8px 12px; border-radius:8px; border:1px solid #e9f0f6; cursor:pointer; }
+    .pager { background:#000; color:#fff; padding:8px 12px; border-radius:4px; border:1px solid #000; font-weight:700; font-size:16px; }
+    .bottombar .right-controls { position:absolute; right:50px; display:flex; gap:12px; align-items:center; }
+    .muted { color:#6b7280; position:absolute; left:20px; }
+    /* keep topbar horizontal-line the same; it's independent */
+    .horizontal-line { position:absolute; top:96px; left:50%; transform:translateX(-50%); width:92%; height:24px; background-color:#003366; display:flex; z-index:10; justify-content:center; align-items:center; }
+    .horizontal-line .line-text { color:#fff; background-color:#003366; padding:0 10px; font-weight:600; font-size:14px; }
+    .horizontal-line::before { content:""; position:absolute; width:24px; height:24px; background-color:#003366; border-bottom-left-radius:100%; z-index:10; left:-19px; top:0; }
+    .horizontal-line::after { content:""; position:absolute; width:24px; height:24px; background-color:#003366; border-bottom-right-radius:100%; right:-19px; top:0; }
+    #btn-mark { background:#fff; border:2px solid #000; color:#000; padding:6px 9px; font-weight:600; cursor:pointer; clip-path:polygon(0px 0px,100% 0px,100% 100%,0px 100%,10px 50%); transform:rotate(270deg); transition:all .3s ease; }
+    #btn-mark.marked {
+  background: darkred;
+  color: white;
+  border-color: black;
+}
+.question-head::after { content:"ㅤㅤㅤㅤㅤMark for review"; color:#000; position:absolute; top:50%; left:0; width:100%; height:26px; background:lightgrey; z-index:0; transform:translateY(-50%); }
+    .q-num { position:relative; z-index:2; font-weight:700; font-size:18px; color:#fff; background:#000; padding:0 7px; }
+    .question-head::before { content:""; position:absolute; top:calc(50% + 14px); left:0; width:100%; height:2px; background-image:repeating-linear-gradient(to right,black 0 20px,transparent 20px 22px); z-index:1; }
+    .btn-icons { display:flex; flex-direction:row; gap:4px; justify-content:center; margin-bottom:3px; }
+    .btn i { font-size:16px; }
+
+    /* Divider styles */
+    .divider {
+      width:10px; /* draggable handle width */
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:ew-resize;
+      user-select:none;
+      -webkit-user-select:none;
+      -ms-user-select:none;
+      position:relative;
+      z-index:30;
+   
+      flex:0 0 auto;
+    }
+    .divider-line {
+      width:4px;
+      height:96%;
+      background:grey;
+      border-radius:0px;
+      position:absolute;
+      left:50%;
+      top: 25px;
+      transform:translateX(-50%);
+    }
+    .center-btn {
+      position:relative;
+      background:#000;
+      color:#fff;
+      padding:8px 0;
+      border-radius:6px;
+      border:1px solid #ccc;
+      cursor:pointer;
+     
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      z-index:35;
+      top:-25%
+    }
+    .center-btn:active { transform:scale(.98); }
+
+    @media (max-width:900px) {
+      .main { flex-direction:column; }
+      .left { border-right:none; border-bottom:1px dashed rgba(0,0,0,0.12); width:100% !important; }
+      .right { width:100% !important; padding:28px; }
+      .divider { display:none; } /* No divider on stacked layout */
+    }
+
+/* hozirgi umumiy qoidangiz qoladi */
+.question-head::after {
+  content: "ㅤㅤㅤㅤMark for review";
+  /* boshqa xususiyatlar (position, color) oldingi qoidadan olinadi */
+}
+
+/* 10-27-savollar uchun uzaytirilgan kontent */
+.question-head.long-mark::after {
+  content: "ㅤㅤㅤㅤㅤMark for review";
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* --- Question navigator modal --- */
+#nav-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  display: none;
+ align-items: flex-end; 
+  justify-content: center;
+  z-index: 3000;
+}
+#nav-modal {
+ position: relative; 
+  width: 454px;
+  max-width: 95%;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 12px 36px rgba(0,0,0,0.25);
+  padding: 18px;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  color: #222;
+  margin-bottom: 110px;
+}
+#nav-modal .modal-header {
+  display:block;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:10px;
+ text-align: center;
+}
+#nav-modal h3 { margin:0; font-size:18px; font-weight:700; text-align:center; flex:1; }
+
+#nav-modal .legend {  margin-top: 18px;    /* sarlavhadan pastga masofa */  margin-bottom: 20px; display:flex; gap:12px; align-items:center;  justify-content: center;  font-size:13px; color:#333; }
+
+.legend .item { display:flex; gap:6px; align-items:center; }
+.legend .swatch {
+  width:18px; height:18px; border-radius:4px; border:1px solid #ccc; display:inline-block;
+}
+.legend .swatch.unanswered { background:#fff; border:1px dashed black; border-radius:0px;}
+.legend .swatch.answered { background:#0b63c6; border:0px solid #0b63c6; border-radius:0px;}
+.legend .swatch.review {
+  background: transparent;   /* ichini shaffof qoldiramiz */
+  border: 1px solid #fff;    /* oq chegarasi bo‘lsin */
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+ width: 26px;   /* avval 18px edi */
+  height: 26px; 
+}
+
+.legend .swatch.review i {
+  font-size: 20px; 
+  color: #c00;               /* qizil icon */
+}
+#nav-modal .nav-grid {
+  display:grid;
+  grid-template-columns: repeat(10, 0fr);
+  gap:8px;
+  margin:12px 0 16px 0;
+}
+.nav-square {
+  position:relative;
+  height:30px;
+  width:30px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:0px;
+  cursor:pointer;
+  font-weight:700;
+  user-select:none;
+  transition: transform .08s ease, box-shadow .08s ease;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.06);
+  -webkit-appearance:none;
+  appearance:none;
+  border:none;
+  padding:0;
+  text-align:center;
+  font-size:16px;
+  margin:8px 4px 8px 4px;
+}
+/* unanswered: white bg, blue dashed border, blue text */
+.nav-square.unanswered {
+  background:#fff;
+  color:#0b63c6;
+  border:1px dashed black;
+}
+/* answered: solid blue bg, white text */
+.nav-square.answered {
+  background:#0b63c6;
+  color:#fff;
+  border:1px solid white;
+}
+/* current: emphasize */
+.nav-square.current { box-shadow:0 2px 6px rgba(3,57,90,0.12); transform:scale(1.03); }
+/* review icon top-right */
+.nav-square .review-badge {
+  position:absolute;
+  margin:4px 4px 4px 4px;
+  width:14px;
+  height:14px;
+  display:flex;
+ top:-6px;
+right:-10px;
+  font-size:13px;
+  color:#c00;
+}
+/* location icon left */
+.nav-square .loc-badge {
+  position:absolute;
+  justify-content:center;
+  top:-16px;
+  width:14px;
+  height:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:15px;
+  color:black;
+}
+
+/* footer button */
+#nav-modal .modal-footer { display:flex; justify-content:center; padding-top:6px; }
+#nav-modal .go-review {
+  border:1px solid #0b63c6;
+  background:#fff;
+  color:#0b63c6;
+  padding:5px 18px;
+  border-radius:24px;
+  cursor:pointer;
+  font-weight:700;
+  height: 28px;
+}
+#nav-modal .close-x {  position: absolute; top: 8px; right: 8px; background:transparent; border:none; font-size:18px; cursor:pointer; color:#666; margin:8px 4px 8px 4px; }
+
+@media (max-width:560px){
+  #nav-modal { padding:12px; }
+  .nav-grid { grid-template-columns: repeat(5, 1fr); gap:6px; }
+  .nav-square { height:40px; font-size:14px; }
+}
+
+
+
+
+
+
+
+
+
+
+
+/* --- Review Page Modal styles --- */
+#review-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.35);
+  z-index: 5000;
+}
+#review-card {
+  width: 100px;
+  max-width: 94%;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+  padding: 34px;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  color: #222;
+}
+#review-card h1 {
+  margin:0 0 18px 0;
+  font-size:26px;
+  letter-spacing:0.6px;
+  text-align:center;
+}
+#review-card p { margin:8px 0; text-align:center; color:#333; line-height:1.45; }
+#review-card .grid {
+  margin-top:60px !important;
+  display:grid;
+  grid-template-columns: repeat(auto-fill, 44px);
+  gap:6px !important;
+  justify-items:center;
+}
+#review-card .grid .sq {
+
+  width:44px; height:44px;
+  display:flex; align-items:center; justify-content:center;
+  border:1px dashed #000;
+  background:#fff;
+  font-weight:800;
+  cursor:pointer;
+  user-select:none;
+  font-size: 30px !important; 
+
+}
+#review-card .grid .sq.answered { background:#0b63c6; color:#fff; border:1px solid #0b63c6; }
+#review-card .legend { display:flex; gap:12px; justify-content:flex-end; align-items:center; margin-bottom:6px; }
+#review-card .legend .item { display:flex; gap:6px; align-items:center; font-size:13px; color:#333; }
+#review-card .legend .sw { width:18px; height:18px; border:1px dashed #000; display:inline-block; border-radius:4px; }
+#review-close { position:absolute; top:18px; right:18px; background:transparent; border:none; font-size:18px; cursor:pointer; }
+
+
+
+/* Go to Review tugmasi uchun alohida rang */
+#nav-modal .review-btn {
+  background: white;   /* misol: to'q sariq fon */
+  color: white;           /* oq yozuv */
+  border: 1px solid white;
+}
+#nav-modal .review-btn:hover {
+  background: white;   /* hover payti biroz to‘qroq */
+}
+
+
+
+
+
+
+  </style>
+</head>
+
+<body>
+
+<!-- Highlights & Notes panel -->
+<div id="highlights-panel" style="display:none; position:absolute; width:260px; height:40px; border-radius:34px; background:#fff; box-shadow:0 4px 10px rgba(0,0,0,0.2); z-index:2000; padding:6px; align-items:center; justify-content:space-around; gap:4px;">
+  <!-- Rangli doiralar -->
+  <button class="hl-btn" style="width:30px; height:30px; border-radius:50%; background:yellow; border: 1px solid black; cursor:pointer;"></button>
+  <button class="hl-btn" style="width:30px; height:30px; border-radius:50%; background:lightblue; border:1px solid black; cursor:pointer;"></button>
+  <button class="hl-btn" style="width:30px; height:30px; border-radius:50%; background:pink; border:1px solid black; cursor:pointer;"></button>
+  <!-- U harfi ostidagi doira -->
+  <button class="hl-btn" id="btn-underline" style="width:30px; height:30px; border-radius:50%; border:1px solid #000; position:relative; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+  <span style="font-size:12px; line-height:1;">U</span>
+</button>
+
+  <!-- Chiqindi qutisi -->
+  <button class="hl-btn" style="width:30px; height:30px; border-radius:50%; border:1px solid #000; position:relative; cursor:pointer;">
+    <i class="fa-solid fa-trash" style="font-size:12px;"></i>
+  </button>
+  <!-- + belgisi -->
+  <button class="hl-btn" style="width:30px; height:30px; border-radius:50%; border:1px solid #000; position:relative; cursor:pointer;">
+    <span style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:14px;">+</span>
+  </button>
+</div>
+
+
+  <div class="container">
+    <div class="topbar">
+      <div class="horizontal-line"><span class="line-text">This is a practice test</span></div>
+      <div class="top-left"><h3>Section 1, Module 1: Reading and Writing</h3><button class="btn ghost" id="btn-directions">Directions˅</button></div>
+      <div id="directions-content" style="display:none; position:absolute; top:86px; left:20; width:800px; max-width:95%; height:550px; background:#fff8dc; border:2px solid #ccc; border-radius:8px; padding:20px; box-shadow:0 4px 10px rgba(0,0,0,0.2); z-index:1000; overflow:auto;"><p>The questions in this section adress a number of important reading and writing skills. Each question includes one or more passages, which may include a table or graph. Read each passage and question carefully, and then choose the best answer to the question based on the passage(s).</p><p>All questions in this section are multiple-choice with four answer choices. Each question has a single best answer.</p><button id="btn-close-directions" style="position:absolute; bottom:20px; right:20px; background:#FFD700; padding:10px 18px; border: 1px solid #000; border-radius:30px; cursor:pointer; font-weight:600;">Close</button></div>
+      <div class="top-center"><div class="timer"></div><button class="btn" id="btn-hide">Hide</button></div>
+      <div class="top-right">
+        <button class="btn" title="Highlights & Notes"><div class="btn-icons"><i class="fa-solid fa-pen"></i><i class="fa-regular fa-note-sticky"></i></div><span>Highlights & Notes</span></button>
+        <button class="btn" title="More"><div class="btn-icons"><i class="fa-solid fa-ellipsis-vertical"></i></div><span>More</span></button>
+      </div>
+    </div>
+
+    <div class="main" id="main">
+      <div class="pane left" id="left">
+        <div class="passage"><p>Whether Carmen Lomas Garza is creating small paintings and illustrations or large public artworks — such as <em>Baile</em>, a copper cutout of traditional Mexican dance in the San Francisco International Airport — she is _____ direct experience, drawing from memories of her childhood in Texas or details of her current surroundings in California.</p></div>
+      </div>
+
+      <!-- NEW divider: contains the grey line and the draggable button -->
+      <div class="divider" id="divider" title="Drag to resize">
+        <div class="divider-line"></div>
+        <button class="center-btn" id="btn-center">˂˃</button>
+      </div>
+
+      <div class="pane right" id="right">
+<button class="cross-btn" id="btn-abc">
+    <span>ABC</span>
+  </button>
+        <div class="question-box"><div class="question-head"><span class="q-num">1</span><button class="mark-btn" id="btn-mark"></button></div><div><p style="margin:0 0 8px 0;color:black">Which choice completes the text with the most logical and precise word or phrase?</p><div class="options"><div class="options">
+  <div class="option"><span class="label">A</span><span class="text">complimented by</span></div>
+  <div class="option"><span class="label">B</span><span class="text">uncertain about</span></div>
+  <div class="option"><span class="label">C</span><span class="text">unbothered by</span></div>
+  <div class="option"><span class="label">D</span><span class="text">inspired by</span></div>
+</div>
+</div></div></div>
+      </div>
+    </div>
+
+    <div class="bottombar">
+      <div class="muted"><button class="progress-btn" id="btn-fullscreen">Fullscreen</button></div>
+      <button class="pager">Question 1 of 27 ˄</button>
+      <!-- old -->
+<!-- <div class="right-controls"><button class="progress-btn" id="btn-next">Next</button></div> -->
+
+<!-- replace with -->
+<div class="right-controls" style="display:flex; gap:8px; align-items:center;">
+  <button class="progress-btn" id="btn-back" disabled>Back</button>
+  <button class="progress-btn" id="btn-next">Next</button>
+</div>
+
+    </div>
+  </div>
+
+
+<!-- Question Navigator Modal -->
+<div id="nav-modal-overlay" role="dialog" aria-hidden="true">
+  <div id="nav-modal" role="document" aria-labelledby="nav-modal-title">
+    <div class="modal-header">
+      <button class="close-x" id="nav-close" title="Close">✕</button>
+      <h3 id="nav-modal-title">Section 1, Module 1: Reading and Writing<br>Questions</h3>
+      <div class="legend" aria-hidden="true">
+        <div class="item"><span class="swatch unanswered"></span> Unanswered</div>
+        <div class="item"><span class="swatch answered"></span> Answered</div>
+       <div class="item">
+  <span class="swatch review">
+    <i class="fa-solid fa-bookmark"></i>
+  </span>
+  For Review
+</div>
+      </div>
+    </div>
+
+    <div class="nav-grid" id="nav-grid" aria-live="polite">
+      <!-- squares injected by JS -->
+    </div>
+
+    <div class="modal-footer">
+      <button class="go-review" id="go-review">Go to Review Page</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+  <script>
+
+
+
+
+
+
+
+  /* Timer */
+  const timerElement = document.querySelector(".timer");
+  let totalSeconds = 1930; // 32 daqiqa -> 1930 sekund
+  const countdown = setInterval(() => {
+    let minutes = Math.floor(totalSeconds / 60);
+    let seconds = totalSeconds % 60;
+    timerElement.textContent = `${minutes}:${seconds.toString().padStart(2,'0')}`;
+    totalSeconds--;
+    if(totalSeconds < 0){
+      clearInterval(countdown);
+      timerElement.textContent = "Time's up!";
+      alert("Time is over!");
+    }
+  }, 1000);
+
+  /* Directions modal */
+  const hideBtn = document.getElementById("btn-hide");
+  hideBtn.addEventListener("click", () => {
+    if (timerElement.style.display === "none") {
+      timerElement.style.display = "block";
+      hideBtn.textContent = "Hide";
+    } else {
+      timerElement.style.display = "none";
+      hideBtn.textContent = "Show";
+    }
+  });
+
+  const directionsBtn = document.getElementById("btn-directions");
+  const directionsContent = document.getElementById("directions-content");
+  const closeDirectionsBtn = document.getElementById("btn-close-directions");
+
+  directionsBtn.addEventListener("click", () => {
+    if(directionsContent.style.display === "none") {
+      directionsContent.style.display = "block"; 
+      directionsBtn.textContent = "Directions˄"; 
+    } else { 
+      directionsContent.style.display = "none"; 
+      directionsBtn.textContent = "Directions˅"; 
+    }
+  });
+  closeDirectionsBtn.addEventListener("click", () => {
+    directionsContent.style.display = "none"; 
+    directionsBtn.textContent = "Directions˅"; 
+  });
+
+  /* Fullscreen */
+  document.getElementById("btn-fullscreen").addEventListener("click",()=>{
+    if(!document.fullscreenElement){
+      document.documentElement.requestFullscreen()
+    } else {
+      document.exitFullscreen()
+    }
+  });
+
+  /* Divider drag / resize */
+  (function(){
+    const main = document.getElementById("main");
+    const left = document.getElementById("left");
+    const right = document.getElementById("right");
+    const divider = document.getElementById("divider");
+    const btnCenter = document.getElementById("btn-center");
+
+    const MIN_LEFT = 220;
+    const MIN_RIGHT = 220;
+    let dragging = false;
+    let startX = 0;
+    let startLeftWidth = 0;
+    const dividerWidth = () => divider.getBoundingClientRect().width;
+
+    function setInitialSizes() {
+      if (window.innerWidth <= 900) { left.style.width = ""; right.style.width = ""; return; }
+      const mainRect = main.getBoundingClientRect();
+      const saved = localStorage.getItem('splitPos');
+      let leftWidth = saved ? parseInt(saved,10) : Math.floor((mainRect.width - dividerWidth()) / 2);
+      leftWidth = Math.min(Math.max(leftWidth, MIN_LEFT), mainRect.width - MIN_RIGHT - dividerWidth());
+      left.style.width = leftWidth + "px";
+      right.style.width = (mainRect.width - leftWidth - dividerWidth()) + "px";
+    }
+
+    function onPointerDown(e) {
+      if(window.innerWidth <= 900) return;
+      dragging = true;
+      startX = e.clientX;
+      startLeftWidth = left.getBoundingClientRect().width;
+      document.body.style.userSelect = 'none';
+      document.body.style.cursor = 'ew-resize';
+      divider.setPointerCapture(e.pointerId);
+    }
+
+    function onPointerMove(e) {
+      if(!dragging) return;
+      const dx = e.clientX - startX;
+      let newLeft = startLeftWidth + dx;
+      const maxLeft = main.getBoundingClientRect().width - MIN_RIGHT - dividerWidth();
+      newLeft = Math.min(Math.max(newLeft, MIN_LEFT), maxLeft);
+      left.style.width = newLeft + "px";
+      right.style.width = (main.getBoundingClientRect().width - newLeft - dividerWidth()) + "px";
+    }
+
+    function onPointerUp(e) {
+      if(!dragging) return;
+      dragging = false;
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+      try { divider.releasePointerCapture(e.pointerId); } catch(e) {}
+      localStorage.setItem('splitPos', Math.round(left.getBoundingClientRect().width));
+    }
+
+    divider.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+
+    window.addEventListener('resize', setInitialSizes);
+    divider.addEventListener('dblclick', () => { localStorage.removeItem('splitPos'); setInitialSizes(); });
+
+    divider.setAttribute('tabindex','0');
+    divider.addEventListener('keydown', e => {
+      if(window.innerWidth <= 900) return;
+      const step = 20;
+      let leftPx = parseInt(left.style.width || left.getBoundingClientRect().width,10);
+      if(e.key==='ArrowLeft') leftPx -= step;
+      if(e.key==='ArrowRight') leftPx += step;
+      const maxLeft = main.getBoundingClientRect().width - MIN_RIGHT - dividerWidth();
+      leftPx = Math.min(Math.max(leftPx, MIN_LEFT), maxLeft);
+      left.style.width = leftPx + "px";
+      right.style.width = (main.getBoundingClientRect().width - leftPx - dividerWidth()) + "px";
+      localStorage.setItem('splitPos', Math.round(leftPx));
+    });
+
+    btnCenter.addEventListener('pointerdown', onPointerDown);
+
+    setInitialSizes();
+  })();
+
+
+  /* Highlights & Notes */
+  const hlBtn = document.querySelector('button[title="Highlights & Notes"]');
+  const hlPanel = document.getElementById('highlights-panel');
+  const leftPane = document.getElementById('left');
+  let highlightMode = false;
+  let currentHighlight = null;
+
+hlBtn.addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  highlightMode = !highlightMode;
+
+  hlBtn.classList.toggle('hl-active', highlightMode);
+  hlBtn.setAttribute('aria-pressed', highlightMode ? 'true' : 'false');
+
+  if(!highlightMode) {
+    hlPanel.style.display = 'none';
+    currentHighlight = null;
+  } else {
+    if(currentHighlight) showPanelAtElement(currentHighlight);
+  }
+});
+
+
+
+// REPLACEMENT: create ONE highlight span per intersecting block (paragraph)
+leftPane.addEventListener('mouseup', (ev) => {
+  if (!highlightMode) return;
+
+  const selection = window.getSelection();
+  if (!selection || selection.isCollapsed) return;
+  // ensure selection inside leftPane
+  if (!leftPane.contains(selection.anchorNode) && !leftPane.contains(selection.focusNode)) return;
+
+  const selRange = selection.getRangeAt(0);
+  const selText = selRange.toString();
+  if (!selText || !selText.trim()) {
+    selection.removeAllRanges();
+    return;
+  }
+
+  // block selector — o'zingiz ishlatadigan block elementlarni qo'shing/olib tashlang
+  const blockSelector = 'p, li, blockquote, pre, h1, h2, h3, h4, h5, h6, div';
+
+  // find blocks that intersect selection by sampling client rects (robust)
+  const rects = Array.from(selRange.getClientRects());
+  const blocksSet = new Set();
+  rects.forEach(r => {
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    if (isNaN(cx) || isNaN(cy)) return;
+    const el = document.elementFromPoint(cx, cy);
+    if (!el) return;
+    const block = el.closest(blockSelector);
+    if (block && leftPane.contains(block)) blocksSet.add(block);
+  });
+
+  // fallback: use common ancestor's nearest block if no rect hits
+  if (blocksSet.size === 0) {
+    const anc = selRange.commonAncestorContainer.nodeType === 1
+      ? selRange.commonAncestorContainer
+      : selRange.commonAncestorContainer.parentElement;
+    if (anc) {
+      const blk = anc.closest && anc.closest(blockSelector);
+      if (blk && leftPane.contains(blk)) blocksSet.add(blk);
+    }
+  }
+
+  if (blocksSet.size === 0) {
+    selection.removeAllRanges();
+    return;
+  }
+
+  // sort blocks by DOM/document order (heuristic via bounding rect)
+  const blocks = Array.from(blocksSet).sort((a,b) => {
+    const ra = a.getBoundingClientRect();
+    const rb = b.getBoundingClientRect();
+    return (ra.top - rb.top) || (ra.left - rb.left);
+  });
+
+  // helper: unwrap .highlighted nodes that overlap intersectionRange
+  function unwrapHighlightsOverlapping(intersectionRange) {
+    const hs = Array.from(leftPane.querySelectorAll('.highlighted'));
+    for (const h of hs) {
+      try {
+        const hr = document.createRange();
+        hr.selectNodeContents(h);
+        const noOverlap = (intersectionRange.compareBoundaryPoints(Range.END_TO_START, hr) <= 0) ||
+                          (intersectionRange.compareBoundaryPoints(Range.START_TO_END, hr) >= 0);
+        if (!noOverlap) {
+          const parent = h.parentNode;
+          while (h.firstChild) parent.insertBefore(h.firstChild, h);
+          parent.removeChild(h);
+        }
+      } catch (e) {
+        // ignore errors for particular highlights
+      }
+    }
+  }
+
+  let firstCreatedSpan = null;
+
+  // Process each block: create a single span covering the intersection in that block
+  for (const block of blocks) {
+    // create blockRange and compute intersection with selRange
+    const blockRange = document.createRange();
+    blockRange.selectNodeContents(block);
+
+    // clone selection range and clamp it to blockRange
+    let intersection;
+    try {
+      intersection = selRange.cloneRange();
+      if (intersection.compareBoundaryPoints(Range.START_TO_START, blockRange) < 0) {
+        intersection.setStart(blockRange.startContainer, blockRange.startOffset);
+      }
+      if (intersection.compareBoundaryPoints(Range.END_TO_END, blockRange) > 0) {
+        intersection.setEnd(blockRange.endContainer, blockRange.endOffset);
+      }
+    } catch (e) {
+      continue; // skip block if we can't compute intersection
+    }
+
+    if (!intersection || intersection.collapsed) continue;
+    if (!intersection.toString() || !intersection.toString().trim()) continue;
+
+    // unwrap existing highlights that overlap this intersection (avoid nested spans)
+    try { unwrapHighlightsOverlapping(intersection); } catch (e) {}
+
+    // create a single highlight span for this block's intersection
+    const span = document.createElement('span');
+    span.className = 'highlighted';
+
+    // Try surroundContents (clean) — works when selection boundaries align with DOM structure
+    let created = null;
+    try {
+      intersection.surroundContents(span);
+      created = span;
+    } catch (err) {
+      // fallback: extractContents + insertNode
+      try {
+        const frag = intersection.extractContents();
+        span.appendChild(frag);
+        // insertNode will place span at the start of intersection
+        intersection.insertNode(span);
+        created = span;
+
+
+preserveInnerFont(span);
+
+
+
+
+
+
+
+// after creating `span` (created variable), preserve first child's computed font if needed
+function preserveInnerFont(span) {
+  try {
+    // prefer the first descendant element node, otherwise first child text node's parent
+    const firstEl = span.querySelector('*') || span.firstElementChild || null;
+    if (!firstEl) return;
+
+    const cs = window.getComputedStyle(firstEl);
+    // copy only font-related properties (keeps other visuals intact)
+    span.style.fontFamily = cs.fontFamily;
+    span.style.fontStyle  = cs.fontStyle;
+    span.style.fontWeight = cs.fontWeight;
+    span.style.fontSize   = cs.fontSize;
+    span.style.lineHeight = cs.lineHeight;
+    span.style.color      = cs.color;
+    // note: we intentionally do NOT set textDecoration or transform etc. unless required
+  } catch (e) {
+    // fail silently — CSS fallback still applies
+  }
+}
+
+
+
+
+
+
+
+
+
+      } catch (err2) {
+        // if even fallback fails, skip this block
+        created = null;
+      }
+    }
+
+    if (created && !firstCreatedSpan) firstCreatedSpan = created;
+  } // end blocks loop
+
+  // finalize: clear selection and show panel near first created span
+  selection.removeAllRanges();
+
+  if (firstCreatedSpan) {
+    currentHighlight = firstCreatedSpan;
+    showPanelAtElement(firstCreatedSpan);
+    if (pendingUnderline) {
+      applyUnderlineClassToElement(currentHighlight, pendingUnderline);
+      pendingUnderline = null;
+    }
+  }
+});
+
+  leftPane.addEventListener('click', e => {
+    const el = e.target.closest('.highlighted');
+    if(el) { currentHighlight = el; showPanelAtElement(el); }
+  });
+
+document.addEventListener('click', (e) => {
+  if (hlPanel.contains(e.target) || e.target.closest('.highlighted') || e.target === hlBtn || hlBtn.contains(e.target)) return;
+
+  hlPanel.style.display = 'none';
+  currentHighlight = null;
+
+  // hide underline menu if it exists
+  if (typeof underlineMenu !== 'undefined' && underlineMenu) underlineMenu.style.display = 'none';
+
+  // reset mode + visual state
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+  hlBtn.setAttribute('aria-pressed', 'false');
+});
+
+
+  function showPanelAtElement(el) {
+    const rect = el.getBoundingClientRect();
+    const panelW = hlPanel.offsetWidth || 130;
+    const panelH = hlPanel.offsetHeight || 40;
+    let top = rect.top + window.scrollY + rect.height/2 - panelH/2;
+    let leftPos = rect.right + window.scrollX + 8;
+    const maxLeft = window.scrollX + document.documentElement.clientWidth - panelW - 8;
+    if(leftPos > maxLeft) leftPos = rect.left + window.scrollX - panelW - 8;
+    if(top < window.scrollY + 8) top = window.scrollY + 8;
+    hlPanel.style.top = Math.round(top) + "px";
+    hlPanel.style.left = Math.round(leftPos) + "px";
+    hlPanel.style.display = 'flex';
+  }
+
+// Rangli highlight tugmalari
+const colorButtons = hlPanel.querySelectorAll('.hl-btn');
+
+// Ranglar: sariq, ko'k, pushti (HTMLdagi tartibga mos)
+const highlightColors = ['yellow', 'lightblue', 'pink'];
+
+colorButtons.forEach((btn, index) => {
+  // faqat birinchi 3 tugma rangli bo'lgani uchun tekshirish
+  if(index > 2) return;
+
+  btn.addEventListener('click', () => {
+    if(currentHighlight){
+      currentHighlight.style.backgroundColor = highlightColors[index];
+    }
+  });
+});
+
+const trashBtn = hlPanel.querySelector('button i.fa-trash').parentElement;
+
+trashBtn.addEventListener('click', () => {
+  if (!currentHighlight) return;
+
+  // faqat highlightni olib tashlab, ichidagi matnni qaytarish
+  const parent = currentHighlight.parentNode;
+  parent.replaceChild(document.createTextNode(currentHighlight.textContent), currentHighlight);
+
+  currentHighlight = null;
+  hlPanel.style.display = "none";
+});
+
+// --- U-menu va underline funksiyasi ---
+const btnUnderline = document.getElementById('btn-underline');
+
+// create menu element (hidden by default)
+const underlineMenu = document.createElement('div');
+underlineMenu.className = 'hl-underline-menu';
+underlineMenu.style.display = 'none';
+
+// create four option buttons
+const uSolid = document.createElement('button');
+uSolid.className = 'underline-btn';
+uSolid.title = 'Solid underline';
+uSolid.innerHTML = '<span style="font-size:14px;">U</span>';
+
+const uDashed = document.createElement('button');
+uDashed.className = 'underline-btn';
+uDashed.title = 'Dashed underline';
+uDashed.innerHTML = '<span style="font-size:14px;">U</span>';
+
+const uDotted = document.createElement('button');
+uDotted.className = 'underline-btn';
+uDotted.title = 'Dotted underline';
+uDotted.innerHTML = '<span style="font-size:14px;">U</span>';
+
+// ✅ 4-variant: no underline
+const uNone = document.createElement('button');
+uNone.className = 'underline-btn';
+uNone.title = 'No underline';
+uNone.innerHTML = '<span style="font-size:14px;">U</span>';
+
+
+// visual tweak: show small style on the buttons
+uSolid.style.textDecoration = 'underline';
+uSolid.style.textDecorationStyle = 'solid';
+uDashed.style.textDecoration = 'underline';
+uDashed.style.textDecorationStyle = 'dashed';
+uDotted.style.textDecoration = 'underline';
+uDotted.style.textDecorationStyle = 'dotted';
+uNone.style.textDecoration = 'none'; // ✅ bu yerda umuman chiziq yo‘q
+
+
+underlineMenu.appendChild(uSolid);
+underlineMenu.appendChild(uDashed);
+underlineMenu.appendChild(uDotted);
+underlineMenu.appendChild(uNone); // ✅ yangi tugma qo‘shildi
+
+// append menu into hlPanel (so it moves with panel)
+hlPanel.appendChild(underlineMenu);
+
+// state to remember if user chose underline before making a highlight
+let pendingUnderline = null;
+
+// helper to apply underline class
+function applyUnderlineClassToElement(el, styleClass){
+  if(!el) return;
+  el.classList.remove('underline-solid','underline-dashed','underline-dotted','underline-none'); // ✅ yangi class qo‘shildi
+  if(styleClass) el.classList.add(styleClass);
+}
+
+// show/hide menu positioned under U button
+function toggleUnderlineMenu(show){
+  if(show === undefined) show = underlineMenu.style.display === 'none';
+  underlineMenu.style.display = show ? 'flex' : 'none';
+  if(show){
+    // clear selection highlight on menu buttons
+    underlineMenu.querySelectorAll('.underline-btn').forEach(b => b.classList.remove('selected'));
+    // mark currently applied if any
+    if(currentHighlight){
+      if(currentHighlight.classList.contains('underline-solid')) uSolid.classList.add('selected');
+      if(currentHighlight.classList.contains('underline-dashed')) uDashed.classList.add('selected');
+      if(currentHighlight.classList.contains('underline-dotted')) uDotted.classList.add('selected');
+      if(currentHighlight.classList.contains('underline-none')) uNone.classList.add('selected'); // ✅ qo‘shildi
+    } else if(pendingUnderline){
+      // if there's a pending style, mark it
+      if(pendingUnderline === 'underline-solid') uSolid.classList.add('selected');
+      if(pendingUnderline === 'underline-dashed') uDashed.classList.add('selected');
+      if(pendingUnderline === 'underline-dotted') uDotted.classList.add('selected');
+      if(pendingUnderline === 'underline-none') uNone.classList.add('selected'); // ✅ qo‘shildi
+    }
+  }
+}
+
+// open menu when U clicked
+btnUnderline.addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  toggleUnderlineMenu();
+});
+
+// menu button handlers
+uSolid.addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  if(currentHighlight){
+    applyUnderlineClassToElement(currentHighlight, 'underline-solid');
+  } else {
+    pendingUnderline = 'underline-solid';
+  }
+  toggleUnderlineMenu(false);
+});
+
+uDashed.addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  if(currentHighlight){
+    applyUnderlineClassToElement(currentHighlight, 'underline-dashed');
+  } else {
+    pendingUnderline = 'underline-dashed';
+  }
+  toggleUnderlineMenu(false);
+});
+
+uDotted.addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  if(currentHighlight){
+    applyUnderlineClassToElement(currentHighlight, 'underline-dotted');
+  } else {
+    pendingUnderline = 'underline-dotted';
+  }
+  toggleUnderlineMenu(false);
+});
+
+// ✅ yangi handler: underline olib tashlash
+uNone.addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  if(currentHighlight){
+    applyUnderlineClassToElement(currentHighlight, 'underline-none');
+  } else {
+    pendingUnderline = 'underline-none';
+  }
+  toggleUnderlineMenu(false);
+});
+
+// when user creates a new highlight, apply pendingUnderline automatically
+if (typeof currentHighlight !== 'undefined') {
+  // but we need to ensure this runs after new highlight is created; so modify the highlight creation block:
+}
+if(pendingUnderline && currentHighlight){
+  applyUnderlineClassToElement(currentHighlight, pendingUnderline);
+  pendingUnderline = null;
+}
+
+// Close menu when clicking outside
+document.addEventListener('click', (e) => {
+  if(underlineMenu.contains(e.target) || e.target === btnUnderline) return;
+  underlineMenu.style.display = 'none';
+});
+
+
+// === DYNAMIC QUESTIONS BLOCK (UPDATED to include Review as 28th page) ===
+(function(){
+  // build questions array (same as old)
+  const questions = [
+   {
+      "passage": "The mihrab (or niche) is one of many features that are foundational to traditional mosque architecture and is therefore considered _________ aspect of mosque design. Even mosques that exhibit elements of multiple architectural styles, such as the Kocatepe Mosque, which incorporates elements from the Neoclassical Ottoman and modern styles, will also include several of these standard features.",
+      "questionText": "Which choice completes the text with the most logical and precise word or phrase?",
+      "options": ["an unprecedented", "an embellished", "an imposing", "a quintessential"]
+    },
+    {
+      "passage": "Excerpt adapted from Willa Cather’s Alexander’s Bridge: “For the next few days Alexander was very busy. He took a desk in the office of a [Scottish] engineering firm on Henrietta Street, and was at work almost constantly. He avoided the clubs and usually dined alone at his hotel.”",
+      "questionText": "As used in the text, what does the word “constantly” most nearly mean?",
+      "options": ["Imperceptibly", "Fearfully", "Continuously", "Hastily"]
+    },
+    {
+      "passage": "Siemowit is said to have ruled what eventually became Poland in the 9th century. Unlike that of Bezprym or other well-attested figures from early Polish history, Siemowit’s existence has been the subject of debate, as our knowledge of him is ______ ___ somewhat dubious oral traditions first written down hundreds of years after the events they describe.",
+      "questionText": "Which choice completes the text with the most logical and precise word or phrase?",
+      "options": ["unsupported by", "independent of", "derived from", "reminiscent of"]
+    },
+    {
+      "passage": "Parapuzosia seppenradensis, known to have lived in what is now Mexico, and Parapuzosia leptophylla, known to have lived in what is now England, were both ammonites, but P. seppenradensis was much larger than P. leptophylla. Recent research by Christina Ifrim, Nils Schorndorf, and colleagues has suggested that this ______ ___ resulted from the unique predator threat faced by each species.",
+      "questionText": "Which choice completes the text with the most logical and precise word or phrase?",
+      "options": ["disparity", "enmity", "anomaly", "ambiguity"]
+    },
+    {
+      "passage": "In their study of fossils of the extinct arthropod Mollisonia symmetrica, Javier Ortega-Hernández, Sarah Losso, and team reported some obvious indications of M. symmetrica’s nervous system—for example, the animal’s primary nerve cord. They also saw signs of what might be a synganglion, a brain-like mass of nerve tissue, in the animal’s head. This evidence is exciting because it could help us better understand how M. symmetrica is related to other arthropods, such as cave crickets and krill.",
+      "questionText": "Which choice best describes the function of the underlined portion in the text as a whole?",
+      "options": ["It indicates that the team’s claims about the M. symmetrica fossils are incorrect.", "It gives the definition of the term “synganglion” used earlier in the text.", "It explains why the team’s finding of a possible synganglion is exciting.", "It states that krill are arthropods but cave crickets are not."]
+    },
+    {
+      "passage": "High-speed rail systems, in which trains can move at great speeds, are expanding in many countries because high-speed rail can reduce the number of automobiles on the road and ultimately conserve energy. In Morocco, for instance, 186 kilometers of high-speed rail lines are in operation as of 2023, and 1,287 kilometers are under construction.",
+      "questionText": "Which choice best describes the overall structure of the text?",
+      "options": ["A general statement followed by a specific example", "A problem statement followed by proposed solutions", "A chronological narrative of development", "A comparison between two countries' rail networks"]
+    },
+    {
+      "passage": "A microgenre is a specialized genre consisting of a comparatively small number of stylistically similar artists. The microgenre of electronic music known as hyperpop emerged in the 2010s, with American musician Laura Les as an early exponent. Her combination of dense synthesizer arrangements and metallic percussion with vocals electronically shifted in pitch above her natural range exemplifies the hyperpop sound. More recently, British recording artist Charli XCX has contributed to that sound by incorporating pop melodies into it.",
+      "questionText": "Which choice best describes the function of the underlined sentence?",
+      "options": ["Notes a general trend then cites an example", "Summarizes then challenges", "Questions then suggests", "Rejects then proposes"]
+    },
+    {
+      "passage": "Women like Minnie McNeal Kenny made important early contributions to the history of US cryptology, a field concerned with secure data communication and storage. Kenny worked for the National Security Agency (NSA) and received the NSA’s two highest awards. She also held administrative positions at the National Cryptologic School. In this way, Kenny and others like her helped make it possible for more women—such as Anna Lysyanskaya, who currently works in and teaches digital cryptography—to enter the field of cryptology.",
+      "questionText": "Which choice best states the main idea of the text?",
+      "options": ["Women such as Minnie McNeal Kenny and Anna Lysyanskaya have contributed to the field of cryptology.", "Cryptology is a field that focuses primarily on securely managing data.", "Minnie McNeal Kenny and Anna Lysyanskaya worked together on an important project in the field.", "Cryptology should be taught more often in schools to encourage more women to enter the field."]
+    },
+    {
+      "passage": "Tokyo has high pedestrian traffic, but other cities cannot increase their pedestrian traffic simply by replicating a single feature of Tokyo—e.g., its high population density—that is associated with walkability. As urbanist Mariela Alfonzo argues, many factors influence people’s decision-making about whether to walk: some studies have shown the importance of personal preference, others have shown the importance of perceived safety, and so on, and it is clear that none of these factors in isolation fully explains pedestrian habits in a given city.",
+      "questionText": "Based on the text, the author would most likely agree with which statement about Tokyo’s “high population density”?",
+      "options": ["Tokyo’s high population density is the single cause of its walkability.", "High population density is one of multiple factors influencing walkability.", "Personal preference is irrelevant compared to population density.", "Perceived safety alone explains pedestrian habits."]
+    },
+    {
+      "passage": "Meredith E. Protas and colleagues have explored how convergent evolution—a phenomenon that occurs when the same trait evolves independently in two reproductively separate lineages—can result from a genetic mechanism shared by both lineages. Meanwhile, Cynthia C. Steiner and colleagues have investigated how convergence occurs through different genetic mechanisms, but the relative prevalence of convergence through shared and different genetic processes is still poorly understood. This motivated biologists Delbert A. Green II and Cassandra G. Extavour to evaluate both types of convergence in a single study for their 2012 paper.",
+      "questionText": "According to the text, what did Protas and colleagues focus on in their study?",
+      "options": ["Convergent traits arising from different genetic mechanisms", "Convergent traits arising from a shared genetic mechanism", "Convergence in non-reproductively separate lineages", "The relative prevalence of convergence through shared vs different mechanisms"]
+    },
+    {
+      "passage": "Table: Examples of Hoards found in Ireland and Northern Ireland (Broighter Hoard — 1st century BCE — discovered 1896; Balline — 4th century CE — discovered 1940; Dooyork — 3rd century BCE–2nd century CE — discovered 2001).",
+      "questionText": "Which choice most effectively uses data from the table to complete the statement?",
+      "options": ["Broighter Hoard (discovered 1896)", "Balline (discovered 1940)", "Dooyork (discovered 2001)", "None of the above"]
+    },
+    {
+      "passage": "*The Wonderful Wizard of Oz* (1900) — narrator indicates Dorothy’s aunt and uncle’s house in Kansas is remote and solitary, writing that ______ ___.",
+      "questionText": "Which quotation from The Wonderful Wizard of Oz most effectively illustrates the claim?",
+      "options": ["\"There was nothing about the place...\"", "\"The house was the only one for miles around.\"", "\"They lived in the heart of the city.\"", "\"It was a busy and crowded neighborhood.\""]
+    },
+    {
+      "passage": "Nautilids are marine mollusks that begin growing their shells before emerging from their eggs and continue to add shell segments throughout their lifetimes. The walls between their shells’ chambers are called septa, and the concentration of the isotope oxygen-18 they contain exactly reflects the isotope’s concentration in the water at the depth at which the septa formed. Paleontologist Amane Tajika and colleagues examined each of the septa in two nautilid shells; finding that sample F13 had a higher concentration of the isotope than sample M03 did, the researchers concluded that F13 must have formed at a significantly lower temperature than M03 did.",
+      "questionText": "Which finding, if true, would most directly support the researchers’ conclusion?",
+      "options": ["If oxygen-18 concentration is inversely related to temperature at formation depth.", "If F13 was formed nearer the water surface than M03.", "If M03 and F13 were from the same individual animal.", "If oxygen-18 concentration is unrelated to water temperature."]
+    },
+    {
+      "passage": "Studies have demonstrated that positive feedback enhances real-world exercise performance and exercisers’ psychological experience of physical activity. Nicole Trewick and team tested their prediction that positive feedback would produce analogous results among participants cycling on a stationary bike in a virtual reality environment. After monitoring participants’ pedaling rate and heart rate to determine the effects on their physical endurance (e.g., their ability to sustain a certain target pedaling and heart rate) of feedback (positive, negative, or neutral) delivered at regular intervals, the researchers used participants’ questionnaire responses to assess their psychological experience of the task.",
+      "questionText": "Assuming participants had similar baseline fitness levels, which finding from the study, if true, would most strongly suggest that positive feedback had the predicted psychological effect but not the predicted physical effect?",
+      "options": ["Participants receiving positive feedback reported higher enjoyment but had similar physical endurance as other groups.", "Participants receiving positive feedback had higher physical endurance but similar psychological reports.", "Positive feedback produced neither psychological nor physical effects.", "Negative feedback improved psychological experience more than positive feedback."]
+    },
+    {
+      "passage": "Blue holes—large marine sinkholes, like Watling’s Blue Hole—researchers reported a maximum depth of 274 meters in 2021 for Taam Ja’ Blue Hole (TJBH). Reyes-Mendoza et al. later determined it exceeded 400 meters and detected variations in characteristics across water layers; layers >400 m showed density and salinity akin to the Caribbean Sea. Reyes-Mendoza and colleagues therefore suggest that ______ ___.",
+      "questionText": "Which choice most logically completes the text?",
+      "options": ["TJBH is connected to the Caribbean Sea at depth", "TJBH is isolated from other marine bodies", "Depth measurements earlier were correct", "The deeper layers are freshwater"]
+    },
+    {
+      "passage": "When attempting to determine a fault’s seismic history, geophysicists like Dr. Estella Atekwana rely in part on data about the fault’s physical dimensions and geological features. For example, data from the US Geological Survey show the ______ ___ and most recent deformation (less than 130 thousand years ago) of the Kawich Range fault in Nye County, Nevada.",
+      "questionText": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "options": ["length, location, and", "length and the", "length, location, and the", "length; location; and the"]
+    },
+    {
+      "passage": "Jane Austen’s Northanger Abbey (1818) is considered a satire of Ann Radcliffe’s The Mysteries of Udolpho (1794). However, the similarity of the ______ ___ experiences—the predicaments of both Catherine and Radcliffe’s Emily St. Aubert result from men’s greed—suggests that underlying the satire is a social critique.",
+      "questionText": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "options": ["novels’ protagonists", "novels’ protagonists’", "novel’s protagonist’s", "novel’s protagonists’"]
+    },
+    {
+      "passage": "The foxtail pine (Pinus balfouriana) known as RCR 1 is 1,666 years old. With almost two millennia of climate data in its tree ______ ___ single tree like this, claims dendrochronologist Valerie Trouet, can tell the history of the world.",
+      "questionText": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "options": ["rings and a", "rings, a", "rings. A", "rings; a"]
+    },
+    {
+      "passage": "When the electrons of a chemical element change energy states, they release certain wavelengths of light that are unique to that element. This means that the emission of light with a wavelength of 516.7 nanometers (nm), which falls in the 500–570 nm range defining the green portion of the visible spectrum, ______ ___ the element iron as the source of the light.",
+      "questionText": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "options": ["identifies", "was identified", "identifying", "to identify"]
+    },
+    {
+      "passage": "As the exoplanet 81 Ceti b orbits a star 330 light-years from Earth, the gas giant’s gravity causes the star to wobble. In 2008, astronomers observing the wobble—indicated by redshifts and blueshifts in the star’s spectral wavelengths—eventually attributed ______ ___ to the gravitational influence of the previously undetected exoplanet.",
+      "questionText": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "options": ["the spectral shifts", "the wobble", "the changes in brightness", "the positional drift"]
+    },
+    {
+      "passage": "Their Last Ride was first released in 2022. This short ______ ___ is about the environmental issues affecting wild and domestic horses, was directed by Cherokee filmmaker Neta Rhyne.",
+      "questionText": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "options": ["documentary", "documentary which", "documentary,", "documentary, which"]
+    },
+    {
+      "passage": "In September 1862, John Francis joined the US Army. He went on to serve in the 2nd Louisiana Infantry during the US Civil War and, ______ ___ earned a place in US history as one of the war’s few Chinese-born American soldiers.",
+      "questionText": "Which choice completes the text with the most logical transition?",
+      "options": ["in doing so,", "for instance,", "in any case,", "usually,"]
+    },
+    {
+      "passage": "The World Cup of men’s soccer... The event used to be much smaller and more limited geographically. ______ ___ the 1950 World Cup in Brazil included only 13 teams, all from Europe and the Americas.",
+      "questionText": "Which choice completes the text with the most logical transition?",
+      "options": ["For example,", "Consequently,", "Nevertheless,", "Therefore,"]
+    },
+    {
+      "passage": "In a given rock formation, Fortunian rock (538 million years ago) might directly abut Rhaetian rock (208.5 million years ago), with millions of years of material missing in between. ______ ___ time did not stand still during these intervening years; the unaccounted-for sedimentary material was likely removed via erosion and weathering.",
+      "questionText": "Which choice completes the text with the most logical transition?",
+      "options": ["In fact,", "For a long time,", "As a result,", "Therefore,"]
+    },
+    {
+      "passage": "While researching a topic, a student has taken notes comparing the Madeira River (3,380 km, rank No.21) and the Amur River (4,444 km, rank No.10). The student wants to compare the lengths of the two rivers. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+      "questionText": "The student wants to compare the lengths of the two rivers. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+      "options": ["The Madeira River in South America is 3,380 kilometers long.", "The Amur River is in Asia, whereas the Madeira River is located in South America.", "Among the longest rivers in the world, the Amur River is ranked No. 10.", "The Madeira River is shorter than the Amur River."]
+    },
+    {
+      "passage": "Notes about the A.M. Turing Award (named for Alan Turing; given by ACM for “major contributions of lasting importance to computing”; Judea Pearl won in 2011). The student wants to explain whom the award is named for and identify one recipient. Which choice most effectively uses relevant information from the notes?",
+      "questionText": "The student wants to explain whom the award is named for and identify one recipient of it. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+      "options": ["The A.M. Turing Award is named for Alan Turing, and Judea Pearl won it in 2011.", "The A.M. Turing Award is the top prize in physics, named for Alan Turing.", "Judea Pearl founded the A.M. Turing Award in 2011.", "The ACM gives the A.M. Turing Award to Alan Turing every year."]
+    },
+    {
+      "passage": "<p>●Vexillology is the study of flags.</p><p>●The flags of many countries include symbols like animals, plants, or landforms.</p><p>●These symbols often represent an aspect of the region’s history, culture, or landscape.</p><p>●The flag of Eritrea includes an olive branch.</p><p>●The flag of Croatia includes leopards.</p>",
+      "questionText": "The student wants to explain how Helmholtz describes F sharp major. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+      "options": ["Many countries feature symbols on their flags...", "Countries like Eritrea and Croatia use symbols on their flags; examples include plants and animals.", "Vexillologists study flags, like those of Eritrea and Croatia.", "Eritrea includes a plant on its flag, whereas Croatia’s flag includes an animal."]
+    },
+ ];
+const disabledOptions = Array.from({length: questions.length}, () => new Set());
+
+  // constants
+  const REVIEW_INDEX = questions.length; // this will be 27 if questions.length == 27 (0-based -> shows as 28th)
+  const totalQuestions = questions.length + 1; // include Review page at the end
+
+  let currentIndex = 0;
+  const answers = new Array(questions.length).fill(null);
+  const marked = new Array(questions.length).fill(false);
+
+
+  const leftPane = document.getElementById('left');
+  const questionBox = document.querySelector('.question-box');
+  const pager = document.querySelector('.pager');
+
+  const nextBtn = document.getElementById('btn-next');
+  const prevBtn = document.getElementById('btn-back');
+
+  function updatePager(){
+    // show "Question x of N" for normal questions; for Review show "Review"
+    if (currentIndex === REVIEW_INDEX) {
+      pager.textContent = `Check Your Work`;
+    } else {
+      pager.textContent = `Question ${currentIndex+1} of ${totalQuestions - 1} ˄`;
+    }
+  }
+
+  // helper: switch to single-panel review layout
+  function enterSinglePanelMode() {
+    const divider = document.getElementById('divider');
+    // hide left pane & divider, expand right pane
+    leftPane.style.display = 'none';
+    divider.style.display = 'none';
+    const right = document.getElementById('right');
+    right.style.flex = '1 1 100%';
+    right.style.width = '100%';
+    // optional: center content visually
+    right.style.padding = '48px 80px';
+  // === ABC tugmasini Review sahifada o'chirish ===
+  try {
+    const abcButton = document.getElementById('btn-abc');
+    if (abcButton) {
+      // agar ABC hozir faol bo‘lsa, uni toggle qilib yopamiz
+      if (document.querySelector('.round-btn') || document.querySelector('.undo-btn')) {
+        abcButton.click();
+      }
+      // qolgan tugma/qobiq elementlarni tozalab tashlash
+      document.querySelectorAll('.round-btn, .undo-btn').forEach(b => b.remove());
+      document.querySelectorAll('.option-row').forEach(wrapper => {
+        const opt = wrapper.querySelector('.option');
+        if (opt && wrapper.parentNode) wrapper.parentNode.insertBefore(opt, wrapper);
+        wrapper.remove();
+      });
+      // butunlay yashirib qo‘yish
+      abcButton.style.display = 'none';
+    }
+  } catch (e) {
+    console.warn('Error hiding ABC button on review entry', e);
+  }
+
+  }
+
+  function exitSinglePanelMode() {
+    const divider = document.getElementById('divider');
+    leftPane.style.display = '';
+    divider.style.display = '';
+    const right = document.getElementById('right');
+    right.style.flex = '';
+    right.style.width = '';
+    right.style.padding = '';
+    // trigger the resize handler to recompute widths (existing code listens to resize)
+    window.dispatchEvent(new Event('resize'));
+  // === ABC tugmasini qayta ko'rsatish ===
+  try {
+    const abcButton = document.getElementById('btn-abc');
+    if (abcButton) {
+      abcButton.style.display = '';
+      if (!abcButton.innerHTML || abcButton.innerHTML.trim() === '') {
+        abcButton.innerHTML = '<span>ABC</span>';
+      }
+    }
+  } catch (e) {
+    console.warn('Error restoring ABC button after review', e);
+  }
+
+  }
+
+  // render the special Review page inside the right pane (single panel)
+  function renderReviewPage() {
+    enterSinglePanelMode();
+
+    const state = window._mockTest || {};
+    const answersState = state.answers || answers;
+    const markedState = state.marked || marked;
+    const total = Math.max(questions.length, 27);
+
+    // build review HTML: header + explanatory text + legend + grid
+    const gridHtml = Array.from({length: total}).map((_, i) => {
+      const isAnswered = typeof answersState[i] !== 'undefined' && answersState[i] !== null;
+      const isMarked = !!markedState[i];
+      const cls = isAnswered ? 'answered' : 'unanswered';
+      // show bookmark emoji small if marked
+     const markHtml = isMarked 
+  ? `<span style="position:absolute;right:-6px;top:-8px;font-size:20px;color:#c00">
+       <i class="fa-solid fa-bookmark"></i>
+     </span>` 
+  : '';
+
+      return `<button class="sq ${cls}" data-index="${i}" style="position:relative;border:1px dashed #000;background:${isAnswered?'#0b63c6':'#fff'};color:${isAnswered?'#fff':'#0b63c6'};width:40px;height:40px;font-weight:800;cursor:pointer;margin:14px">${markHtml}<span style="position:relative;z-index:2">${i+1}</span></button>`;
+    }).join('');
+
+    const html = `
+      <div style="max-width:900px;margin:0 auto;">
+        <h1 style="font-size:32px;text-align:center;margin:6px 0 40px 0;">Check Your Work</h1>
+        <p style="text-align:center;margin:4px 0 4px 0;color:#333">On the test day, you won't be able to move on to the next module until time expires.</p>
+        <p style="text-align:center;margin:4px 0 72px 0;color:#333">For these practice questions, you can press <strong>Next</strong> when you are ready to move on.</p>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 50px 0;">
+          <div style="font-weight:700;font-size:24px;">Section 1, Module 1: Reading and Writing Questions</div>
+          <div style="display:flex;gap:12px;align-items:center;font-size:20px;padding-top:10px;">
+            <div style="display:flex;align-items:center;gap:6px;"><span style="width:18px;height:18px;border:2px dashed black;display:inline-block;border-radius:0px"></span>&nbsp;<span>Unanswered</span></div>
+            <div style="display:flex;align-items:center;gap:6px;"><span style="width:18px;height:18px;background:#0b63c6;display:inline-block;border-radius:0px" ></span>&nbsp;<span>Answered</span></div>
+            
+          </div>
+        </div>
+
+      <div id="review-grid" style="display:grid;grid-template-columns:repeat(10,40px);gap:6px;justify-items:center;justify-content:center;">
+  ${gridHtml}
+</div>
+
+    `;
+
+    questionBox.innerHTML = html;
+
+    // attach click handlers for grid squares
+    const grid = document.getElementById('review-grid');
+    grid.querySelectorAll('.sq').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const idx = Number(btn.dataset.index);
+        // If user selects a number 1..27 (0..26), go to that question and restore two-panel
+        if (idx >= 0 && idx < questions.length) {
+          exitSinglePanelMode();
+          renderQuestion(idx);
+        } else {
+          // safety case: if idx === review index, remain
+          renderQuestion(REVIEW_INDEX);
+        }
+      });
+    });
+
+    // update mark/answers to ensure global state visible
+    if (window._mockTest) { window._mockTest.currentIndex = REVIEW_INDEX; window._mockTest.answers = answers; window._mockTest.marked = marked; }
+    currentIndex = REVIEW_INDEX;
+    updatePager();
+    // disable prev/next appropriately
+    if (prevBtn) prevBtn.disabled = false;
+    nextBtn.textContent = 'Next';
+  }
+
+  // primary renderQuestion (handles normal questions and review)
+  function renderQuestion(i){
+    currentIndex = i;
+    // If review page requested:
+    if (i === REVIEW_INDEX) {
+      renderReviewPage();
+      return;
+    }
+
+    // Ensure normal two-panel layout when showing a question
+    exitSinglePanelMode();
+
+    // left passage
+    const passageEl = leftPane.querySelector('.passage');
+    passageEl.innerHTML = questions[i].passage ? `<p>${questions[i].passage}</p>` : `<p></p>`;
+
+    // right question box: recreate markup
+    const qHtml = `
+      <div class="question-head">
+        <span class="q-num">${i+1}</span>
+        <button class="mark-btn" id="btn-mark"></button>
+      </div>
+      <div>
+        <p style="margin:0 0 8px 0;color:black">${questions[i].questionText}</p>
+        <div class="options">
+          ${questions[i].options.map((opt, idx) => `<div class="option" data-index="${idx}"><span class="label">${String.fromCharCode(65+idx)}</span><span class="text">${opt}</span></div>`).join('')}
+        </div>
+      </div>
+    `;
+    questionBox.innerHTML = qHtml;
+
+    const qHead = questionBox.querySelector('.question-head');
+    if ((i+1) >= 10 && (i+1) <= 27) qHead.classList.add('long-mark'); else qHead.classList.remove('long-mark');
+
+    // restore selection if present
+
+    if(answers[i] !== null){
+      const sel = questionBox.querySelector(`.option[data-index="${answers[i]}"]`);
+      if(sel) sel.classList.add('selected');
+    }
+// re-add round/undo buttons if ABC mode active
+if (typeof abcActive !== 'undefined' && abcActive) {
+  questionBox.querySelectorAll('.option').forEach((opt, ii) => {
+    // ensure wrapper exists
+    if (!(opt.parentElement && opt.parentElement.classList.contains('option-row'))) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'option-row';
+      opt.parentNode.insertBefore(wrapper, opt);
+      wrapper.appendChild(opt);
+    }
+    const parent = opt.parentElement;
+    // if option was previously disabled according to disabledOptions, create Undo instead of round
+    if (disabledOptions[i] && disabledOptions[i].has(ii)) {
+      // create undo button (restore visual) — reuse factory to keep consistent behavior
+      if (!parent.querySelector('.undo-btn')) {
+        const undoBtn = createUndoBtnForOption(opt, ii);
+        parent.appendChild(undoBtn);
+      }
+    } else {
+      // normal round button
+      if (!parent.querySelector('.round-btn')) {
+        const circle = createRoundBtnForOption(opt, ii);
+        parent.appendChild(circle);
+      }
+    }
+  });
+}
+
+// restore disabled options
+disabledOptions[i].forEach(disIdx => {
+  const optEl = questionBox.querySelector(`.option[data-index="${disIdx}"]`);
+  if (optEl) optEl.classList.add('abc-disabled');
+});
+
+    // restore marked state
+    const markBtn = questionBox.querySelector('#btn-mark');
+    markBtn.classList.toggle('marked', !!marked[i]);
+
+    // delegate option clicks on this render
+    questionBox.removeEventListener('click', optionClickHandler);
+questionBox.addEventListener('click', optionClickHandler);
+
+    // mark button handler (per-render)
+    markBtn.addEventListener('click', toggleMarkHandler);
+
+    // update Back button disabled state (disable on first question)
+    if(prevBtn) prevBtn.disabled = (currentIndex === 0);
+
+    nextBtn.textContent = 'Next';
+
+    if (window._mockTest) window._mockTest.currentIndex = currentIndex;
+    updatePager();
+  }
+
+  // event handlers and utilities (optionClickHandler and toggleMarkHandler taken from original code)
+  function optionClickHandler(e){
+    const opt = e.target.closest('.option');
+    if(!opt) return;
+    if (opt.classList.contains('abc-disabled')) return;
+    questionBox.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    opt.classList.add('selected');
+    answers[currentIndex] = Number(opt.dataset.index);
+    if (window._mockTest) window._mockTest.answers = answers;
+    document.dispatchEvent(new CustomEvent('mockTest:update', { detail: { answers, marked, currentIndex } }));
+  }
+
+  function toggleMarkHandler(e){
+    e.stopPropagation();
+    marked[currentIndex] = !marked[currentIndex];
+    const markBtn = questionBox.querySelector('#btn-mark');
+    if(marked[currentIndex]) markBtn.classList.add('marked'); else markBtn.classList.remove('marked');
+    if (window._mockTest) window._mockTest.marked = marked;
+    document.dispatchEvent(new CustomEvent('mockTest:update', { detail: { answers, marked, currentIndex } }));
+  }
+
+  // Next navigation
+  nextBtn.addEventListener('click', () => {
+    // If currently a normal question and not last one, go next; if last normal question -> open Review
+    if (currentIndex < questions.length - 1) {
+      renderQuestion(currentIndex + 1);
+    } else if (currentIndex === questions.length - 1) {
+      // switch to Review page (28th)
+      renderQuestion(REVIEW_INDEX);
+    } else if (currentIndex === REVIEW_INDEX) {
+      // if on review and Next: wrap to first question or finish (here wrap)
+      renderQuestion(0);
+    }
+  });
+
+  // Back navigation
+  prevBtn.addEventListener('click', () => {
+    if(currentIndex > 0 && currentIndex <= questions.length - 1){
+      renderQuestion(currentIndex - 1);
+    } else if (currentIndex === REVIEW_INDEX) {
+      // if on review and user presses Back -> go to last real question (27)
+      renderQuestion(questions.length - 1);
+    }
+  });
+
+  // init
+/* ====== ABC / per-option strike + Undo behaviour ====== */
+const abcBtn = document.getElementById("btn-abc");
+let abcActive = false;
+
+function createRoundBtnForOption(opt, idx) {
+  const circle = document.createElement("button");
+  circle.className = "round-btn";
+  circle.type = "button";
+  circle.textContent = String.fromCharCode(65 + idx); // A, B, C...
+  circle.setAttribute('aria-label', `Strike ${circle.textContent}`);
+
+  // click: strike (cross & disable) THIS option and replace circle with Undo
+  circle.addEventListener("click", (e) => {
+    e.stopPropagation();
+
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
+    // record previous selected state
+    const wasSelected = opt.classList.contains('selected');
+
+    // If it was selected, clear that selection (we also store so Undo can restore)
+    if (wasSelected) {
+      opt.classList.remove('selected');
+      answers[currentIndex] = null; // remove recorded answer
+    }
+
+    // visually disable / cross the option
+    opt.classList.add('abc-disabled');
+    opt.dataset.abcPrevSelected = wasSelected ? '1' : '0';
+disabledOptions[currentIndex].add(idx);
+
+    // replace circle with Undo button
+    const undo = createUndoBtnForOption(opt, idx);
+    circle.replaceWith(undo);
+  });
+
+  return circle;
+}
+
+function createUndoBtnForOption(opt, idx) {
+  const undo = document.createElement("button");
+  undo.className = "undo-btn";
+  undo.type = "button";
+  undo.textContent = "Undo";
+  undo.title = "Undo this action";
+
+  // Hover underline is handled by CSS .undo-btn:hover
+  undo.addEventListener("click", (e) => {
+    e.stopPropagation();
+
+    // restore state
+    const wasSelected = opt.dataset.abcPrevSelected === '1';
+    if (wasSelected) {
+      // restore selection
+      // make sure we clear other selections first (same logic as optionClickHandler)
+      const qBox = opt.closest('.options')?.parentElement; // safe ancestor
+      if (qBox) {
+        // remove .selected from the other options in current questionBox DOM
+        const siblingOptions = qBox.querySelectorAll('.option');
+        siblingOptions.forEach(o => o.classList.remove('selected'));
+      }
+      opt.classList.add('selected');
+      answers[currentIndex] = Number(opt.dataset.index);
+    }
+
+    // remove disabled visuals and data
+    opt.classList.remove('abc-disabled');
+    delete opt.dataset.abcPrevSelected;
+disabledOptions[currentIndex].delete(idx);
+
+    // Replace Undo with a fresh round button (so user can strike again if wants)
+    const newCircle = createRoundBtnForOption(opt, idx);
+    undo.replaceWith(newCircle);
+  });
+
+  return undo;
+}
+
+abcBtn.addEventListener("click", () => {
+  // Toggle creation/removal of round buttons across options
+  const options = Array.from(document.querySelectorAll(".option"));
+
+  if (!abcActive) {
+    // Activate: for each option, wrap if needed and add round button (only if not already present)
+    options.forEach((opt, i) => {
+      opt.classList.add('shrink'); // optional visual
+      // ensure wrapper exists (reuse your existing wrapper logic)
+      if (!(opt.parentElement && opt.parentElement.classList.contains('option-row'))) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'option-row';
+        opt.parentNode.insertBefore(wrapper, opt);
+        wrapper.appendChild(opt);
+      }
+      // if there is already an Undo/round inside, skip
+      const parent = opt.parentElement;
+      if (!parent.querySelector('.round-btn') && !parent.querySelector('.undo-btn')) {
+        const circle = createRoundBtnForOption(opt, i);
+        parent.appendChild(circle);
+      }
+    });
+    abcActive = true;
+    // change ABC button text/icon to indicate mode (optional)
+    abcBtn.innerHTML = '<span style="font-weight:700;">ABC</span>';
+  } else {
+    // Deactivate: remove any round-btn/undo and unwrap wrappers to restore layout
+    options.forEach(opt => {
+      opt.classList.remove('shrink');
+      const parent = opt.parentElement;
+      if (parent && parent.classList.contains('option-row')) {
+        // remove round-btn/undo if present
+        const btn = parent.querySelector('.round-btn') || parent.querySelector('.undo-btn');
+        if (btn) btn.remove();
+        // move opt back to parent of wrapper
+        parent.parentNode.insertBefore(opt, parent);
+        parent.remove();
+      } else {
+        // fallback: remove floating buttons next to option
+        const nextEl = opt.nextElementSibling;
+        if (nextEl && (nextEl.classList.contains('round-btn') || nextEl.classList.contains('undo-btn'))) nextEl.remove();
+      }
+    });
+
+    abcActive = false;
+    abcBtn.innerHTML = '<span>ABC</span>';
+  }
+});
+
+  renderQuestion(0);
+
+  // expose for debugging
+  window._mockTest = { questions, answers, marked, renderQuestion, currentIndex };
+})();
+
+
+
+
+
+
+
+
+
+(function(){
+  const pagerBtn = document.querySelector('.pager');
+  const overlay = document.getElementById('nav-modal-overlay');
+  const grid = document.getElementById('nav-grid');
+  const navClose = document.getElementById('nav-close');
+  const goReview = document.getElementById('go-review');
+
+  function buildGrid() {
+    const state = window._mockTest || {};
+    const questions = state.questions || [];
+    const answers = state.answers || [];
+    const marked = state.marked || [];
+    const currentIdx = typeof state.currentIndex !== 'undefined' ? state.currentIndex : (window._currentIndex || 0);
+
+        const total = (window._mockTest && window._mockTest.questions) ? window._mockTest.questions.length + 1 : 28;
+
+    grid.innerHTML = '';
+
+    for (let i = 0; i < total; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nav-square';
+      btn.textContent = String(i+1);
+// Review (28-chi tugma) uchun alohida class beramiz
+if (window._mockTest && i === window._mockTest.questions.length) {
+  btn.classList.add('review-btn');
+}
+
+      btn.dataset.index = i;
+      btn.setAttribute('aria-label', `Question ${i+1}`);
+      if (i === currentIdx) btn.setAttribute('aria-current', 'true');
+
+      const isAnswered = (typeof answers[i] !== 'undefined' && answers[i] !== null);
+      const isMarked = !!marked[i];
+
+      if (isAnswered) btn.classList.add('answered'); else btn.classList.add('unanswered');
+      if (i === currentIdx) btn.classList.add('current');
+
+      if (isMarked) {
+        const r = document.createElement('div');
+        r.className = 'review-badge';
+        r.innerHTML = '<i class="fa-solid fa-bookmark"></i>';
+        btn.appendChild(r);
+      }
+      if (i === currentIdx) {
+        const l = document.createElement('div');
+        l.className = 'loc-badge';
+        l.innerHTML = '<i class="fa-solid fa-location-dot"></i>';
+        btn.appendChild(l);
+      }
+
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.index);
+        if (window._mockTest && typeof window._mockTest.renderQuestion === 'function') {
+          window._mockTest.renderQuestion(idx);
+        } else if (typeof renderQuestion === 'function') {
+          renderQuestion(idx);
+        } else {
+          console.warn('renderQuestion not found');
+        }
+        closeNavModal();
+      });
+
+      grid.appendChild(btn);
+    }
+  }
+
+  function openNavModal() {
+    buildGrid();
+    overlay.style.display = 'flex';
+    overlay.setAttribute('aria-hidden','false');
+  }
+
+  function closeNavModal() {
+    overlay.style.display = 'none';
+    overlay.setAttribute('aria-hidden','true');
+  }
+
+  if (pagerBtn) pagerBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openNavModal();
+  });
+
+  navClose.addEventListener('click', closeNavModal);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeNavModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNavModal(); });
+
+// "Go to Review Page" tugmasi bosilganda 28-sahifaga (Review) olib boradi
+goReview.addEventListener('click', (e) => {
+  e.preventDefault();
+  if (window._mockTest && typeof window._mockTest.renderQuestion === 'function') {
+    // Review sahifasi — savollar soni bilan teng (28-index)
+    window._mockTest.renderQuestion(window._mockTest.questions.length);
+  }
+});
+
+
+  // Rebuild grid when test state updates
+  document.addEventListener('mockTest:update', (e) => {
+    // only update visual grid if modal open
+    if (overlay.style.display === 'flex') buildGrid();
+    // update nav title or legend if you include more details via e.detail
+  });
+
+})();
+
+
+
+
+
+
+
+
+
+
+</script>
+
+</body>
+</html>
